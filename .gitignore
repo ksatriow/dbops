@@ -1,0 +1,23 @@
+# Binaries
+dbops
+*.exe
+*.out
+
+# Go build
+bin/
+dist/
+
+# IDE/editor
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store
+
+# Logs & backups
+*.log
+/backups/
+/tmp/
+
+

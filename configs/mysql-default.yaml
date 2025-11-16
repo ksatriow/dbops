@@ -1,0 +1,24 @@
+# Example MySQL setup configuration for dbops
+
+mysql:
+  version: "8.0"
+  data_dir: "/var/lib/mysql"
+  bind_address: "0.0.0.0"
+  port: 3306
+
+  parameters:
+    innodb_buffer_pool_size: "1G"
+    max_connections: 200
+    table_open_cache: 4000
+
+  auth:
+    root_password: "CHANGE_ME"
+    app_users:
+      - username: "app_user"
+        password: "CHANGE_ME"
+        db: "app_db"
+        privileges: "ALL"
+
+  secure_mode: true
+
+
