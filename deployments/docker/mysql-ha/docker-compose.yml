@@ -1,0 +1,81 @@
+version: "3.9"
+
+services:
+  mysql-primary:
+    image: bitnami/mysql:8.0
+    container_name: dbops-mysql-primary
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_REPLICATION_MODE=master
+      - MYSQL_REPLICATION_USER=repl_user
+      - MYSQL_REPLICATION_PASSWORD=repl_password
+      - MYSQL_DATABASE=app_db
+      - MYSQL_USER=app_user
+      - MYSQL_PASSWORD=app_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_primary_data:/bitnami/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -prootpassword || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  mysql-replica-1:
+    image: bitnami/mysql:8.0
+    container_name: dbops-mysql-replica-1
+    depends_on:
+      - mysql-primary
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_REPLICATION_MODE=slave
+      - MYSQL_REPLICATION_USER=repl_user
+      - MYSQL_REPLICATION_PASSWORD=repl_password
+      - MYSQL_MASTER_HOST=mysql-primary
+      - MYSQL_MASTER_PORT_NUMBER=3306
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_replica1_data:/bitnami/mysql
+    restart: unless-stopped
+
+  mysql-replica-2:
+    image: bitnami/mysql:8.0
+    container_name: dbops-mysql-replica-2
+    depends_on:
+      - mysql-primary
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_REPLICATION_MODE=slave
+      - MYSQL_REPLICATION_USER=repl_user
+      - MYSQL_REPLICATION_PASSWORD=repl_password
+      - MYSQL_MASTER_HOST=mysql-primary
+      - MYSQL_MASTER_PORT_NUMBER=3306
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_replica2_data:/bitnami/mysql
+    restart: unless-stopped
+
+  proxysql:
+    image: proxysql/proxysql:2.5
+    container_name: dbops-mysql-proxysql
+    depends_on:
+      - mysql-primary
+      - mysql-replica-1
+      - mysql-replica-2
+    ports:
+      - "6033:6033"
+      - "6032:6032"
+    volumes:
+      - ./proxysql.cnf:/etc/proxysql.cnf
+    restart: unless-stopped
+
+volumes:
+  mysql_primary_data:
+  mysql_replica1_data:
+  mysql_replica2_data:
+
+
