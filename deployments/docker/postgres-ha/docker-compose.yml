@@ -63,7 +63,7 @@ services:
     restart: unless-stopped
 
   pgpool:
-    image: bitnami/pgpool:4
+    image: soldevelo/pgpool:4.6
     container_name: dbops-postgres-pgpool
     depends_on:
       - postgres-primary
